@@ -16,7 +16,7 @@ module main();
     counter ctr(halt,clk);
 
     // PC
-    reg [15:0]pc = 16'h0000;
+    reg [15:0]pc = 0;
 
     // read from memory
     wire [15:0] instruction;
@@ -46,7 +46,6 @@ module main();
     wire[3:0] ra=instruction[11:8];
     wire[3:0] rb=instruction[7:4];
     wire[3:0] rt=instruction[3:0];
-    wire[7:0] imm=instruction[11:4];
     wire [15:0] ext;
     assign ext={{8{imm[7]}},imm};
 
@@ -63,6 +62,10 @@ module main();
     reg[15:0] reg_wdata;
 
 
+    wire sub=reg_rdata0-reg_rdata1;
+
+
+
 
     regs reg0(
         clk,
@@ -76,60 +79,290 @@ module main();
     );
 
 
-   
+
+
+    //pipeline registers
+    reg[15:0] fetch_inst;
+    wire[3:0] fetch_op=fetch_inst[15:12];
+    wire[3:0] fetch_ra=fetch_inst[11:8];
+    wire[3:0] fetch_rb=fetch_inst[7:4];
+    wire[3:0] fetch_rt=fetch_inst[3:0];
+    reg fetch_valid=0;
+    reg[15:0] fetch_pc;
+
+
+
+
+    reg[15:0] decode_inst;
+
+    wire[3:0] decode_op=decode_inst[15:12];
+    wire[3:0] decode_ra=decode_inst[11:8];
+    wire[3:0] decode_rb=decode_inst[7:4];
+    wire[3:0] decode_rt=decode_inst[3:0];
+    reg decode_valid=0;
+    reg[15:0] decode_pc;
+
+
+    reg[15:0] reg_inst;
+    wire[3:0] reg_op=reg_inst[15:12];
+    wire[3:0] reg_ra=reg_inst[11:8];
+    wire[3:0] reg_rb=reg_inst[7:4];
+    wire[3:0] reg_rt=reg_inst[3:0];
+    reg reg_valid=0;
+    reg[15:0] reg_pc;
+
+
+    reg[15:0] reg_result;
+
+
+    reg [15:0] mem_inst;
+    wire [3:0] mem_op=mem_inst[15:12];
+    wire [3:0] mem_ra=mem_inst[11:8];
+    wire [3:0] mem_rb=mem_inst[7:4];
+    wire [3:0] mem_rt=mem_inst[3:0];
+
+    reg mem_valid=0;
+    reg [15:0] mem_pc;
+    reg [15:0] mem_result;
+
+
+
+    reg[15:0] wb_inst;
+    wire[3:0] wb_op=wb_inst[15:12];
+    wire[3:0] wb_ra=wb_inst[11:8];
+    wire[3:0] wb_rb=wb_inst[7:4];
+    wire[3:0] wb_rt=wb_inst[3:0];
+    wire[7:0] imm=wb_inst[11:4];
+    reg wb_valid=0;
+    reg[15:0] wb_pc;
+    reg[15:0] wb_result;
+
+
+
+    
+
+
+
+    reg[15:0] nextPC=2;
+
+
+
 
     always @(*) begin
-        if(clockCount>=2) begin
+
+
+        nextPC=pc + 2;
+        reg_wen=0;
+        reg_waddr=0;
+        reg_wdata=0;
+        reg_raddr0=0;
+        reg_raddr1=0;
+        mem_wen=0;
+        mem_waddr=0;
+        mem_wdata=0;
+        mem_raddr1=0;
+        reg_result = 0;
+
+        //decode
+        if(decode_valid==1) begin
             reg_wen=0;
             mem_wen=0;
-            case(op) 
+
+            
+            case(decode_op) 
 
                 8: begin
-                    //movl
-                    if(rt!=0) begin
-                        reg_waddr=rt; 
+                    // reg_waddr=decode_rt;
+                    //receive+decode
+                end
+
+                0: begin
+                    //sub
+                    // reg_waddr=decode_rt;
+                    reg_raddr0=decode_ra;
+                    reg_raddr1=decode_rb;
+                end
+
+                9: begin
+                    //movh
+                    // reg_waddr=decode_rt;
+                    reg_raddr0=decode_rt;
+                end
+
+                14: begin
+
+                    reg_raddr0=decode_ra;
+                    reg_raddr1=decode_rt;
+
+                end
+
+
+                15: begin
+
+                    reg_raddr0=decode_ra;
+                    reg_raddr1=decode_rt;
+                end
+
+
+            endcase
+
+        end
+
+
+        if(reg_valid==1) begin
+            //register values available
+            case(reg_op) 
+                
+                0: reg_result=reg_rdata0-reg_rdata1;
+
+                8: reg_result={{8{reg_inst[11]}}, reg_inst[11:4]};
+                
+
+                9: 
+                    reg_result = (reg_rdata0 & 16'h00ff) | {reg_inst[11:4],8'h00};
+
+                
+
+                14: begin
+                    if(reg_rb==0 && reg_rdata0==0) nextPC=reg_rdata1;
+                    else if(reg_rb==1 && reg_rdata0!=0) nextPC=reg_rdata1;
+                    else if(reg_rb==2 && $signed(reg_rdata0)<0) nextPC=reg_rdata1;
+                    else if(reg_rb==3 && $signed(reg_rdata0)>=0) nextPC=reg_rdata1;
+                    else nextPC=pc+2;
+
+                end
+
+
+                
+                15: begin
+
+                    if(reg_rb==0) begin
+                        
+                        mem_raddr1=reg_rdata0[15:1];
+                    end
+
+                    if(reg_rb==1) begin
+                        mem_wen=1;
+                        mem_wdata=reg_rdata1;
+                        mem_waddr=reg_rdata0[15:1];
+                    end
+
+
+                end
+
+
+
+
+            endcase
+
+
+        end
+
+
+        if(wb_valid==1) begin
+            // reg_wen=1;
+            case(wb_op)
+                0: begin
+                    reg_wen=1;
+                    reg_waddr=wb_rt;
+                    reg_wdata=wb_result;
+                end
+
+                8: begin
+
+                    reg_wen=1;
+                    reg_waddr=wb_rt;
+                    reg_wdata=wb_result;
+
+
+                end
+
+
+                9: begin
+
+                    reg_wen=1;
+                    reg_waddr=wb_rt;
+                    reg_wdata=wb_result;
+
+                end
+
+                15: begin
+                    if(wb_rb==0) begin
                         reg_wen=1;
-                        reg_wdata=ext;
+                        reg_waddr=wb_rt;
+                        reg_wdata=mem_rdata1;
+
                     end
                 end
+
             endcase
-        
+
         end
 
         
 
+
         
+
+        
+
+        
+    
+
     end
 
+
+    //delay regs
+    reg[15:0] fetch_d1=0;
+    reg[15:0] fetch_d2=0;
+    reg fetch_valid_d1=0;
+    reg fetch_valid_d2=0;
+
     reg[15:0] clockCount=0;
-
+    reg [15:0] isFetchValid;
     always @(posedge clk) begin
-        clockCount<=clockCount+1;
+        pc<=nextPC;
         
-        if(clockCount>=2) begin
+        fetch_d1<=pc;
+        fetch_valid_d1<=1;
 
-            case(op) 
-                8: begin
+        fetch_d2<=fetch_d1;
+        fetch_valid_d2<=fetch_valid_d1;
 
-                    if(rt==0) begin
-                        $write("%c", ext[7:0]);
-                    end
-
-                    
-
-
-                end
-
-                default: begin
-                    halt <= 1;
-                end
+        //lined up
+        fetch_inst<=instruction;
+        fetch_pc<=fetch_d2;
+        fetch_valid<=fetch_valid_d2;
 
 
-            endcase
+        decode_inst<=fetch_inst;
+        decode_valid<=fetch_valid;
+        decode_pc<=fetch_pc;
 
+        reg_inst<=decode_inst;
+        reg_valid<=decode_valid;
+        reg_pc<=decode_pc;
 
+        mem_inst<=reg_inst;
+        mem_valid<=reg_valid;
+        mem_pc<=reg_pc;
+        mem_result<=reg_result;
+
+        wb_inst<=mem_inst;
+        wb_valid<=mem_valid;
+        wb_pc<=mem_pc;
+        wb_result<=mem_result;
+
+        if (wb_valid && reg_wen && reg_waddr == 0) begin
+            $write("%c", reg_wdata[7:0]);
         end
-        pc<=pc+2;
+
+        if (wb_valid && wb_inst == 16'hffff) begin
+            halt <= 1;
+        end
+
+        //fetch stage
+       
         
         
     end
