@@ -16,7 +16,7 @@ module main();
     counter ctr(halt,clk);
 
     // PC
-    reg [15:0]pc = 0;
+    reg [15:0]pc=0;
 
     // read from memory
     wire [15:0] instruction;
@@ -147,7 +147,9 @@ module main();
 
 
 
-
+    reg branch_taken;
+    reg[15:0] branch_target;
+    reg illegal_inst;
     always @(*) begin
 
 
@@ -161,7 +163,10 @@ module main();
         mem_waddr=0;
         mem_wdata=0;
         mem_raddr1=0;
-        reg_result = 0;
+        reg_result=0;
+        branch_taken=0;
+        branch_target=pc+2;
+        illegal_inst=0;
 
         //decode
         if(decode_valid==1) begin
@@ -224,11 +229,32 @@ module main();
                 
 
                 14: begin
-                    if(reg_rb==0 && reg_rdata0==0) nextPC=reg_rdata1;
-                    else if(reg_rb==1 && reg_rdata0!=0) nextPC=reg_rdata1;
-                    else if(reg_rb==2 && $signed(reg_rdata0)<0) nextPC=reg_rdata1;
-                    else if(reg_rb==3 && $signed(reg_rdata0)>=0) nextPC=reg_rdata1;
-                    else nextPC=pc+2;
+                    if(reg_rb==0 && reg_rdata0==0) begin
+                        branch_taken=1;
+                        branch_target=reg_rdata1;
+                        nextPC=reg_rdata1;
+                    end
+                    else if(reg_rb==1 && reg_rdata0!=0) begin
+                        branch_taken=1;
+                        branch_target=reg_rdata1;
+                        nextPC=reg_rdata1;
+                    end
+                    else if(reg_rb==2 && $signed(reg_rdata0)<0) begin
+                        branch_taken=1;
+                        branch_target=reg_rdata1;
+                        nextPC=reg_rdata1;
+                    end
+                    else if(reg_rb==3 && $signed(reg_rdata0)>=0) begin
+                        branch_taken=1;
+                        branch_target=reg_rdata1;
+                        nextPC=reg_rdata1;
+                    end
+                    else begin
+                        nextPC=pc+2;
+                        
+                    end
+                    
+                     
 
                 end
 
@@ -286,6 +312,10 @@ module main();
 
                 end
 
+                14: begin
+                    if(wb_rb>3) illegal_inst=1;
+                end
+
                 15: begin
                     if(wb_rb==0) begin
                         reg_wen=1;
@@ -293,7 +323,19 @@ module main();
                         reg_wdata=mem_rdata1;
 
                     end
+                    else if(wb_rb==1) begin
+                        //MONKEY
+                    end
+                    else if(wb_rb==2) begin
+                        //MONKEY
+                    end
+                    else if(wb_rb==3) begin
+                        //MONKEY
+                    end
+                    else illegal_inst=1;
                 end
+
+                default: illegal_inst=1;
 
             endcase
 
@@ -321,23 +363,40 @@ module main();
     reg[15:0] clockCount=0;
     reg [15:0] isFetchValid;
     always @(posedge clk) begin
-        pc<=nextPC;
-        
-        fetch_d1<=pc;
-        fetch_valid_d1<=1;
+        if(branch_taken) begin
+            pc<=branch_target;
 
-        fetch_d2<=fetch_d1;
-        fetch_valid_d2<=fetch_valid_d1;
+            fetch_d1<=pc;
+            fetch_valid_d1<=0;
 
-        //lined up
-        fetch_inst<=instruction;
-        fetch_pc<=fetch_d2;
-        fetch_valid<=fetch_valid_d2;
+            fetch_d2<=fetch_d1;
+            fetch_valid_d2<=0;
 
+            fetch_inst<=instruction;
+            fetch_pc<=fetch_d2;
+            fetch_valid<=0;
 
-        decode_inst<=fetch_inst;
-        decode_valid<=fetch_valid;
-        decode_pc<=fetch_pc;
+            decode_inst<=fetch_inst;
+            decode_valid<=0;
+            decode_pc<=fetch_pc;
+        end
+        else begin
+            pc<=nextPC;
+
+            fetch_d1<=pc;
+            fetch_valid_d1<=1;
+
+            fetch_d2<=fetch_d1;
+            fetch_valid_d2<=fetch_valid_d1;
+
+            fetch_inst<=instruction;
+            fetch_pc<=fetch_d2;
+            fetch_valid<=fetch_valid_d2;
+
+            decode_inst<=fetch_inst;
+            decode_valid<=fetch_valid;
+            decode_pc<=fetch_pc;
+        end
 
         reg_inst<=decode_inst;
         reg_valid<=decode_valid;
@@ -353,11 +412,11 @@ module main();
         wb_pc<=mem_pc;
         wb_result<=mem_result;
 
-        if (wb_valid && reg_wen && reg_waddr == 0) begin
+        if (!halt && wb_valid && reg_wen && reg_waddr == 0) begin
             $write("%c", reg_wdata[7:0]);
         end
 
-        if (wb_valid && wb_inst == 16'hffff) begin
+        if (wb_valid && illegal_inst) begin
             halt <= 1;
         end
 
