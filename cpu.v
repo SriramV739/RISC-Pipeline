@@ -113,6 +113,8 @@ module main();
 
 
     reg[15:0] reg_result;
+    reg[15:0] src0;
+    reg[15:0] src1;
 
 
     reg [15:0] mem_inst;
@@ -150,6 +152,17 @@ module main();
     reg branch_taken;
     reg[15:0] branch_target;
     reg illegal_inst;
+
+    reg mem_writes_reg;
+    reg wb_writes_reg;
+    reg[3:0] mem_dest;
+    reg[3:0] wb_dest;
+
+    reg[15:0] fwd0;
+    reg[15:0] fwd1;
+    reg[15:0] wb_forward_data;
+
+
     always @(*) begin
 
 
@@ -167,6 +180,37 @@ module main();
         branch_taken=0;
         branch_target=pc+2;
         illegal_inst=0;
+        src0=0;
+        src1=0;
+
+        mem_writes_reg=0;
+        wb_writes_reg=0;
+        mem_dest=0;
+        wb_dest=0;
+        fwd0=0;
+        fwd1=0;
+        wb_forward_data=0;
+
+        //raw stuff
+        if(mem_valid) begin
+            if(mem_op==0 || mem_op==8 || mem_op==9) begin
+                mem_writes_reg=1;
+                mem_dest=mem_rt;
+            end
+        end
+
+        if(wb_valid) begin
+            if(wb_op==0 || wb_op==8 || wb_op==9 || (wb_op==15 && wb_rb==0)) begin
+                wb_writes_reg=1;
+                wb_dest=wb_rt;
+                if(wb_op==15 && wb_rb==0) wb_forward_data=mem_rdata1;
+                else wb_forward_data=wb_result;
+            end
+        end
+
+
+
+
 
         //decode
         if(decode_valid==1) begin
@@ -218,36 +262,59 @@ module main();
             //register values available
             case(reg_op) 
                 
-                0: reg_result=reg_rdata0-reg_rdata1;
+                0: begin
+                    src0=(reg_ra==0) ? 0 : reg_rdata0;
+                    src1=(reg_rb==0) ? 0 : reg_rdata1;
+                    fwd0=src0;
+                    fwd1=src1;
+                    if(reg_ra!=0 && mem_writes_reg && mem_dest==reg_ra) fwd0=mem_result;
+                    else if(reg_ra!=0 && wb_writes_reg && wb_dest==reg_ra) fwd0=wb_forward_data;
+                    if(reg_rb!=0 && mem_writes_reg && mem_dest==reg_rb) fwd1=mem_result;
+                    else if(reg_rb!=0 && wb_writes_reg && wb_dest==reg_rb) fwd1=wb_forward_data;
+                    reg_result=fwd0-fwd1;
+                end
 
                 8: reg_result={{8{reg_inst[11]}}, reg_inst[11:4]};
                 
 
-                9: 
-                    reg_result = (reg_rdata0 & 16'h00ff) | {reg_inst[11:4],8'h00};
+                9: begin
+                    src0=(reg_rt==0) ? 0 : reg_rdata0;
+                    fwd0=src0;
+                    if(reg_rt!=0 && mem_writes_reg && mem_dest==reg_rt) fwd0=mem_result;
+                    else if(reg_rt!=0 && wb_writes_reg && wb_dest==reg_rt) fwd0=wb_forward_data;
+                    reg_result = (fwd0 & 16'h00ff) | {reg_inst[11:4],8'h00};
+                end
 
                 
 
                 14: begin
-                    if(reg_rb==0 && reg_rdata0==0) begin
+                    src0=(reg_ra==0) ? 0 : reg_rdata0;
+                    src1=(reg_rt==0) ? 0 : reg_rdata1;
+                    fwd0=src0;
+                    fwd1=src1;
+                    if(reg_ra!=0 && mem_writes_reg && mem_dest==reg_ra) fwd0=mem_result;
+                    else if(reg_ra!=0 && wb_writes_reg && wb_dest==reg_ra) fwd0=wb_forward_data;
+                    if(reg_rt!=0 && mem_writes_reg && mem_dest==reg_rt) fwd1=mem_result;
+                    else if(reg_rt!=0 && wb_writes_reg && wb_dest==reg_rt) fwd1=wb_forward_data;
+                    if(reg_rb==0 && fwd0==0) begin
                         branch_taken=1;
-                        branch_target=reg_rdata1;
-                        nextPC=reg_rdata1;
+                        branch_target=fwd1;
+                        nextPC=fwd1;
                     end
-                    else if(reg_rb==1 && reg_rdata0!=0) begin
+                    else if(reg_rb==1 && fwd0!=0) begin
                         branch_taken=1;
-                        branch_target=reg_rdata1;
-                        nextPC=reg_rdata1;
+                        branch_target=fwd1;
+                        nextPC=fwd1;
                     end
-                    else if(reg_rb==2 && $signed(reg_rdata0)<0) begin
+                    else if(reg_rb==2 && $signed(fwd0)<0) begin
                         branch_taken=1;
-                        branch_target=reg_rdata1;
-                        nextPC=reg_rdata1;
+                        branch_target=fwd1;
+                        nextPC=fwd1;
                     end
-                    else if(reg_rb==3 && $signed(reg_rdata0)>=0) begin
+                    else if(reg_rb==3 && $signed(fwd0)>=0) begin
                         branch_taken=1;
-                        branch_target=reg_rdata1;
-                        nextPC=reg_rdata1;
+                        branch_target=fwd1;
+                        nextPC=fwd1;
                     end
                     else begin
                         nextPC=pc+2;
@@ -261,17 +328,29 @@ module main();
 
                 
                 15: begin
+                    src0=(reg_ra==0) ? 0 : reg_rdata0;
+                    src1=(reg_rt==0) ? 0 : reg_rdata1;
+                    fwd0=src0;
+                    fwd1=src1;
+                    if(reg_ra!=0 && mem_writes_reg && mem_dest==reg_ra) fwd0=mem_result;
+                    else if(reg_ra!=0 && wb_writes_reg && wb_dest==reg_ra) fwd0=wb_forward_data;
+                    if(reg_rt!=0 && mem_writes_reg && mem_dest==reg_rt) fwd1=mem_result;
+                    else if(reg_rt!=0 && wb_writes_reg && wb_dest==reg_rt) 
+                        fwd1=wb_forward_data;
 
+
+                    // else if(fe)
                     if(reg_rb==0) begin
                         
-                        mem_raddr1=reg_rdata0[15:1];
+                        mem_raddr1=fwd0[15:1];
                     end
 
                     if(reg_rb==1) begin
                         mem_wen=1;
-                        mem_wdata=reg_rdata1;
-                        mem_waddr=reg_rdata0[15:1];
+                        mem_wdata=fwd1;
+                        mem_waddr=fwd0[15:1];
                     end
+
 
 
                 end
@@ -340,13 +419,6 @@ module main();
             endcase
 
         end
-
-        
-
-
-        
-
-        
 
         
     
