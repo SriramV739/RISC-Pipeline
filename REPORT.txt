@@ -1,6 +1,60 @@
 What techniques did you use to improve CPI compared to your p7 implementation?
 For each:
-
     - what did you do?
     - what issues did it introduce?
     - how did you address those issues?
+
+    1. Forwarding rather than stalling
+        - what did you do?
+        The standard solution to avoid issues like RAW is to stall the succeeding instruction 
+        until the previous one has finished writing. However, this is slow because it creates 
+        unecessary bubbles in the instructions. To avoid this, I made it so that later instructions
+        will forward the values it writes to future instructions. These future instructions can use
+        the values to complete their instructions rather than waiting or reading the unwritten (incorrect) 
+        values. 
+        - what issues did it introduce?
+            It introduced issues with ld instruction. Because this is a memory operation, it takes 
+            time for the value from memory to load, so at the time of forwarding, the instruction in 
+            the pipeline only has the register value, not the actual memory value. 
+        - how did you address those issues?
+            I needed to stall the succeeding instruction so that the previous instruction has
+            time to load the value from memory and forward it to the later instruction.
+
+        
+    2. Branch prediction:
+        - what did you do?
+            I implemented a 2 bit branch predictor that keeps track of previous decisions 
+            and the likelihood of the decisions to influence future jumps and branches. There are 
+            4 states, 0,1,2,3, and every branch starts off at 0. When it is corectly taken, you increase
+            the counter by 1, and when it is not taken, you decrease it. Then, we look at the pc index 
+            (only considered the bottom 2 indicies) and the 2 bit local history to decide whether to take 
+            that branch. If the history was >=2, we take it, otherwise we don't. The table that I maintained had 
+            1024 entries.
+        - what issues did it introduce?
+            Because we are fetching from the predicted PC before the next step is actually known,
+            the pipeline might be continuing with the wrong path if the guess was wrong. If this is not corrected,
+            the program will execute wrong.
+            
+        - how did you address those issues?
+        I implemented a flush mechanism that would tell all instructions to stop if the branch 
+        had been predicted incorrectly. This was done by keeping track of the predicted branches
+        and toggling the valid bits of the appropriate steps in the pipeline based on the correct
+        branch.
+
+    
+    3. Instruction Cracking
+        - what did you do?
+            I implemented ldp and stp by splitting each pair instruction into two smaller internal
+            memory operations. This lets one instuction perform the work of two loads or stores.
+        - what issues did it introduce?
+            It introduced timing issues because the second memory access cannot happen in the same cycle as
+            the first one. It also created hazards because later instuctions might try to use rt or rt+1
+            before both parts of the pair instruction have finished.
+        - how did you address those issues?
+            I added state to track when a pair instruction was being cracked and stalled the pipline while
+            the second half completed. I also made the hazard logic undersand that ldp writes two registers
+            and stp reads two registers.
+
+
+
+    
