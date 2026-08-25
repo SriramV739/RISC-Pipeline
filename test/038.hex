@@ -1,0 +1,180 @@
+// main:
+//     movw %sp, 0
+
+//     // Test case: pipeline flushing.
+
+//     // Main loop: Run 80 times.
+//     // Each iteration we generate a random value from 0 to 255. If the value
+//     // is >= 128, we continue straight (heads), else we branch (tails).
+//     // This is to throw off the branch predictor to test if the pipeline flushes
+//     // properly.
+//     movw %r1, 80
+//     movw %link, main_loop_b
+// main_loop_a:
+//     jmp random // %r11 = random()
+// main_loop_b:
+//     sub %r2, %r11, 128
+//     js main_is_tails, %r2
+
+// main_is_heads:
+//     // Print '.' %r11 times
+//     print 46
+//     sub %r11, %r11, 1
+//     jnz main_is_heads, %r11
+
+//     print 10
+//     jmp main_loop_c
+// main_is_tails:
+//     // Print '*' %r11 times
+//     jz main_loop_c, %r11 // account for %r11 == 0 case
+//     print 42
+//     sub %r11, %r11, 1
+//     jnz main_is_tails, %r11
+
+//     print 10
+// main_loop_c:
+//     sub %r1, %r1, 1
+//     jnz main_loop_a, %r1
+
+// end:
+//     .word 0xFFFF
+//     .word 0xFFFF
+
+
+// // PRNG
+// // This is a basic linear congruential generator (LCG)
+// // Formula: output = new_seed = ((old_seed * 17) + 43) mod 256
+// random:
+//     push %r1
+//     push %r2
+//     movw %r11, 0
+//     ld %r2, seed
+
+//     // seed = seed * 17
+//     movw %r1, 17
+// random_loop_1:
+//     add %r11, %r11, %r2
+//     sub %r1, %r1, 1
+//     jnz random_loop_1, %r1
+
+//     // seed = seed + 43
+//     add %r11, %r11, 43
+
+//     // seed = seed mod 256
+// random_loop_2a:
+//     sub %r1, %r11, 256
+//     js random_loop_2b, %r1
+//     sub %r11, %r11, 256
+//     jmp random_loop_2a
+// random_loop_2b:
+//     st %r11, seed
+
+//     pop %r2
+//     pop %r1
+
+//     jmp %link
+
+// // Random seed
+// seed:
+//     .word 1
+
+///////////////////// BEGIN CODE ///////////////////////////////////////////////
+@0
+
+// main:
+800e
+8501
+80ed
+900d
+84af
+900f
+// main_loop_a:
+e00f // %r11 = random()
+// main_loop_b:
+8802
+9002
+0b22
+82cf
+900f
+e22f
+// main_is_heads:
+82e0
+801f
+0bfb
+81af
+eb1f
+80a0
+83ef
+900f
+e00f
+// main_is_tails:
+83ef
+900f
+eb0f
+82a0
+801f
+0bfb
+82cf
+eb1f
+80a0
+// main_loop_c:
+801f
+01f1
+808f
+e11f
+// end:
+ffff
+ffff
+
+
+// random:
+802f
+0efe
+fe11
+802f
+0efe
+fe12
+800b
+89af
+900f
+ff02
+8111
+// random_loop_1:
+00bb
+02bb
+801f
+01f1
+860f
+e11f
+8d5f
+0bfb
+// random_loop_2a:
+8001
+9011
+0b11
+886f
+900f
+e12f
+800f
+901f
+0bfb
+870f
+e00f
+// random_loop_2b:
+89af
+900f
+ff1b
+fe02
+8fef
+0efe
+fe01
+8fef
+0efe
+e00d
+
+///////////////////// BEGIN DATA ///////////////////////////////////////////////
+
+// seed:
+0001
+
+///////////////////// BEGIN STACK //////////////////////////////////////////////

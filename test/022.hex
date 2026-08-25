@@ -1,0 +1,43 @@
+@0
+
+// The goal of this test is to see if you are flushing your pipeline blindly on every branch. 
+// Only flush if your "branch prediction" (even if it always inferes PC+2) is wrong.
+
+// Setup bunch of jump targets that are just the very next line
+8201
+8222
+8243
+8264
+8285
+82a6
+82c7
+82e8
+8309
+832a
+834b
+836c
+838d
+83ae
+
+// Setup the print character
+850f
+
+// Subsequent always true jumps that just jump PC+2
+e001
+e002
+e003
+e004
+e005
+e006
+e007
+e008
+e009
+e00a
+e00b
+e00c
+e00d
+e00e
+
+// Print 'P'
+0f00
+ffff

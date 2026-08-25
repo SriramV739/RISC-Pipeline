@@ -1,0 +1,212 @@
+@0
+8e8f
+903f
+8f4e
+901e
+82ca
+901a
+8011
+0011
+e13f
+8530
+8540
+8410
+8520
+8540
+80a0
+e01f
+8022
+8033
+0234
+0414
+e41f
+8005
+e00e
+8460
+8410
+8490
+84c0
+80a0
+ffff
+
+
+
+@500
+8006 
+8017
+0676
+0565
+fe0d
+fe10
+fe1d
+0a58
+e81e
+8500
+8410
+8530
+8530
+80a0
+ffff
+
+
+
+@1000
+8460
+8410
+8490
+84c0
+80a0
+ffff
+
+
+@2000
+8006 
+8017
+0676
+0565
+fe0d
+fe10
+fe1d
+0e58
+e81e
+
+@2100
+8006 
+8017
+0676
+0565
+fe0d
+fe10
+fe1d
+0a58
+e81e
+
+
+
+// // --- PSEUDO-CODE ---:
+
+//     // At address 0
+//     r15 = 1000
+//     r14 = 500
+//     r10 = 300
+//     r1 = 1
+//     r1 = r0 - r1
+//     if (r1 >= 0): 
+//         jump to address r15 = 1000 
+//     print("START\n")
+//     r2 = 2
+//     r3 = 3
+//     r4 = r2 - r3
+//     r4 = r4 - r1
+//     if (r4 != 0):
+//         jump to address r15 = 1000
+//     r5 = 0
+//     if (r0 == 0):
+//         jump to address r14 = 500
+//     print("FAIL")
+//     terminate
+    
+
+
+//     // At address 500
+//     r6 = 0
+//     r7 = 1
+//     r6 = r6 - r7
+//     r5 = r5 - r6 // equivalent to (r5 = r5 + 1)
+//     r13 = (instruction at address 500)
+//     (instruction at address 500) = r0
+//     (instruction at address 500) = r13
+//     r8 = r10 - r5
+//     if (r8 != 0):
+//         jump to address r14 = 500
+//     print("PASS\n")
+//     terminate
+
+
+//     // At address 1000
+//     print("FAIL")
+//     terminate
+
+
+
+
+
+
+// // --- ADDITIONAL PSEUDO-CODE (describe the same behavior, but in Assembly -> reference README for instruction description) --- 
+
+// // Address 0
+// // r15 stores the value 1000 (address for printing "FAIL" and terminate the program)
+//     movl r15, 0xe8
+//     movh r15, 0x03
+
+// // r14 stores the value 500
+//     movl r14, 0xf4
+//     movh r14, 0x01
+
+// // Make sure that reading from regs[0] output 0
+//     movl r1, 0x01
+//     sub r1, r0, r1
+//     jns r15, r1 // print "FAIL" if the value in r1 is not negative
+
+// // Make sure that the value in regs[0] stays at 0
+//     movl r0, 0x83 // print 'S'
+//     movl r0, 0x84 // print 'T'
+//     movl r0, 0x65 // print 'A'
+//     movl r0, 0x82 // print 'R'
+//     movl r0, 0x84 // print 'T'
+//     movl r0, 0x0a // print '\n'
+//     jnz r15, r0
+
+// // Test possible data hazard from 'sub' instruction
+//     movl r2, 0x02
+//     movl r3, 0x03
+//     sub r4, r2, r3 // r4 = -1 (stored in unsigned 2's complement representation)
+//     sub r4, r4, r1 // r4_new = r4_original - r1 = -1 - (-1) = 0
+//     jnz r15, r4 // Expect the new value of r4 t0 be zero. Print "FAIL" if the expectation is not met.
+
+
+//     movl r5, 0x00 // r5 = 0
+//     jz r14, r0 // Jump to address 500 to continue the test (Still need to make sure that the value in r0 stays at 0)
+//     movl r0, 0x70 // print 'F'
+//     movl r0, 0x65 // print 'A'
+//     movl r0, 0x73 // print 'I'
+//     movl r0, 0x76 // print 'L'
+//     movl r0, 0x0a // print '\n'
+//     udf 0xffff // terminate the program
+
+
+// // Test looping (300 iterations)
+// // - increment r5 by one each time until the value reach 300 (the value of r5 starts at zero)
+
+// // Address 500
+//     movl r6, 0x00 // r6 = 0
+//     movl r7, 0x01 // r7 = 1
+//     sub r6, r6, r7 // r6_new = r6_original - r7 = 0 - 1 = -1
+//     sub r5, r5, r6 // r5_new = r5_original - (-1) = r5_original + 1 (Increment r5 by 1)
+
+// // Some small self-modifying code as a part of the loop:
+//     ld r13, r14 // Store the instruction at address r14 = 500 (at the address of the instruction "movl r6, 0x00")
+//     st r0, r14 // Change the instruction at address r14 = 500 to 0x00 (value in r0)
+//     st r13, r14 // Reset the instruction at address r14 = 500 back to the original value, which was stored in r13
+
+//     sub r8, r14, r5 // r8 = r14 - r5
+//     jnz r14, r8 // Jump back to the begining of the loop if the value of r5 has not reached 500
+
+
+// // Congratulations! You passed this test case :)
+//     movl r0, 0x80 // print 'P'
+//     movl r0, 0x65 // print 'A'
+//     movl r0, 0x83 // print 'S'
+//     movl r0, 0x83 // print 'S'
+//     movl r0, 0x0a // print '\n'
+//     udf 0xffff // terminate the program
+
+
+
+// // Address 1000
+//     movl r0, 0x70 // print 'F'
+//     movl r0, 0x65 // print 'A'
+//     movl r0, 0x73 // print 'I'
+//     movl r0, 0x76 // print 'L'
+//     movl r0, 0x0a // print '\n'
+//     udf 0xffff // terminate the program

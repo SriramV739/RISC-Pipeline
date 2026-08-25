@@ -1,0 +1,57 @@
+@0
+// hard but feasible pipeline/forwarding test
+// expected output: charizard
+
+// Block 1 prints 'c': movl->r0 plus back-to-back RAW ALU dependencies.
+8630
+8551
+8442
+0123
+
+// Block 2 prints 'h': movl->r0 and a movh-dependent ALU chain (tests movh value use).
+8680
+89f4
+9004
+0445
+
+// Block 3 prints 'a': movl->r0 with another RAW subtraction chain.
+8610
+87f6
+8567
+0678
+
+// Block 4 prints 'r': movl->r0 plus immediates/sign-extension and dependent sub.
+8720
+8019
+800a
+09ab
+
+// Block 5 prints 'i': movl->r0 and movh-followed-by-sub dependency pattern.
+8690
+848c
+900c
+0cab
+
+// Block 6 prints 'z': movl->r0 with negative immediates in a RAW sub chain.
+87a0
+8f1d
+81ee
+0de2
+
+// Block 7 prints 'a': movl->r0 and short dependent ALU chain.
+8610
+8223
+8334
+0435
+
+// Block 8 prints 'r': movl->r0 with another independent RAW chain.
+8720
+8446
+8557
+0568
+
+// Block 9 prints final 'd'.
+8640
+
+// Illegal
+ffff

@@ -1,0 +1,91 @@
+// this test is intended to test forwarding
+// for reads that are 1-5 instructions away from the write
+
+// the general layout is that we character into a r2
+// then we run 0001 n times (r1 = 0 - 0) which is effectively a no op
+// and should not effect forwarding as it only modifies r1 which is not used elsewhere
+// then we print r2
+// then we run 0001 10 times to fill the pipeline with unrelated operations
+
+@0
+// n = 0
+8412 // r2 = 'A'
+0200 // print A
+0001 // do nothing 10 times
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+
+// n = 1
+8422 // r2 = 'B'
+0001
+0200 // print B
+0001 // do nothing 10 times
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+
+// n = 2
+8432 // r2 = 'C'
+0001
+0001
+0200 // print C
+0001 // do nothing 10 times
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+
+// n = 3
+8442 // r2 = 'D'
+0001
+0001
+0001
+0200 // print D
+0001 // do nothing 10 times
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+
+// n = 4
+8452 // r2 = 'E'
+0001
+0001
+0001
+0001
+0200 // print E
+0001 // do nothing 10 times
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+0001
+
+ffff

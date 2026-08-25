@@ -1,0 +1,237 @@
+@0
+// Self-modifying code test case.
+
+// Each section prints this:
+// <,>-<.>--<,>---<.>----<,>
+
+/* The modifications (stores) are some form of this:
+ * MODIFY ? TO <
+ * MODIFY ? TO >
+ * MODIFY & TO ,
+ * MODIFY & TO .
+ * 
+ * In other words, you should not see any ? or & in your output.
+ */
+
+/* Reference:
+ * 3c = <
+ * 3e = >
+ * e0 = .
+ * c0 = ,
+ * 2d = -
+ * 
+ * 3f = ?
+ * 26 = &
+ */
+
+
+/* ---------------
+ *       st.
+ * --------------- */
+
+// Setup.
+8601 // Address @30 (0x60).
+
+8e02 // "." instruction. r2.
+9822
+8c09 // "," instruction. r9.
+9829
+
+// Modify addresses (r4 to r8).
+8644 // 64 (address 1).
+86e5
+87a6
+8887
+9007
+8988
+9008
+
+e001
+
+@30
+// MODIFY <&> TO <,>
+f419 // 60.
+83c0
+8260 // 64. PRINT ,
+83e0
+
+// MODIFY -<&> TO -<.>
+f512 // 68.
+82d0
+83c0
+8260 // 6e. PRINT .
+83e0
+
+// MODIFY --<&> TO --<,>
+f619 // 72.
+82d0
+82d0
+83c0
+8260 // 7a. PRINT ,
+83e0
+
+// MODIFY ---<&> TO ---<.>
+f712 // 7e.
+82d0
+82d0
+82d0
+83c0
+8260 // 88. PRINT .
+83e0
+
+// MODIFY ----<&> TO ----<,>
+f819 // 8c.
+82d0
+82d0
+82d0
+82d0
+83c0
+8260 // 98. PRINT ,
+83e0
+
+80a0
+
+/* -----------------------------------
+ *   stp 1: First Register Modifies.
+ * ----------------------------------- */
+
+// Setup.
+8601 // Address @1030 (0x2060).
+9201
+
+8e02 // "." instruction. r2.
+9822
+8c09 // "," instruction. r9.
+9829
+
+8e03 // ">" for second half of stp. r3, r10.
+9833
+8e0a
+983a
+
+// Modify addresses (r4 to r8).
+8644 // 2064 (address 1).
+9204
+86e5
+9205
+87a6
+9206
+8887
+9207
+8988
+9208
+
+e001
+
+@1030
+// MODIFY <&? to <,>
+f439 // 2060.
+83c0
+8260 // 2064. PRINT ,
+83f0 // 2066. PRINT >
+
+// MODIFY -<&? TO -<.>
+f532 // 2068. Modify 206e.
+82d0
+83c0
+8260 // 206e. PRINT .
+83f0 // 2070. PRINT >
+
+// MODIFY --<&? TO --<,>
+f639 // 2072.
+82d0
+82d0
+83c0
+8260 // 207a. PRINT ,
+83f0 // 207c. PRINT >
+
+// MODIFY ---<&? TO ---<.>
+f732 // 207e.
+82d0
+82d0
+82d0
+83c0
+8260 // 2088. PRINT .
+83f0 // 208a. PRINT >
+
+// MODIFY ----<&? TO ----<,>
+f839 // 208c.
+82d0
+82d0
+82d0
+82d0
+83c0
+8260 // 2098. PRINT ,
+83f0 // 209a. PRINT >
+
+80a0
+
+/* ------------------------------------
+ *   stp 2: Second Register Modifies.
+ * ------------------------------------ */
+
+// Setup.
+8601 // Address @2030 (0x4060).
+9401
+
+8e03 // "." instruction. r3.
+9823
+8c0a // "," instruction. r10.
+982a
+
+8c02 // "<" for first half of stp. r2, r9.
+9832
+8c09
+9839
+
+// Modify addresses (r4 to r8).
+8624 // 4062 (address 1).
+9404
+86c5
+9405
+8786
+9406
+8867
+9407
+8968
+9408
+
+e001
+
+@2030
+f439 // 4060.
+83f0 // 4062. PRINT <
+8260 // 4064. PRINT ,
+83e0
+
+f532 // 4068.
+82d0
+83f0 // 406c. PRINT <
+8260 // 406e. PRINT .
+83e0
+
+f639 // 4072.
+82d0
+82d0
+83f0 // 4078. PRINT <
+8260 // 407a. PRINT ,
+83e0
+
+f732 // 407e.
+82d0
+82d0
+82d0
+83f0 // 4086. PRINT <
+8260 // 4088. PRINT .
+83e0
+
+f839 // 408c.
+82d0
+82d0
+82d0
+82d0
+83f0 // 4096. PRINT <
+8260 // 4098. PRINT ,
+83e0
+
+ffff

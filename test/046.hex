@@ -1,0 +1,53 @@
+@0
+//this test checks for memory dependency impl. issues
+//specifically back-to-back stp/ldp operations with no gap(s) between ins.
+//we want to commit the store before we start the load!
+
+//setup regs
+85a1
+84f2
+8553
+8474
+8558
+84f9
+
+//load addrs
+8805
+9015
+8906
+9016
+8a07
+9017
+
+//first dependency chain, "bounces" ldp/stp between memory addresses
+f531
+f521
+f631
+f621
+f731
+f721
+
+0100
+0200
+
+//second
+f533
+f523
+f633
+f623
+f733
+f723
+
+0300
+0400
+
+//third
+f538
+f52a
+f63a
+//wraparound check
+f62f
+0f00
+
+80a0
+ffff

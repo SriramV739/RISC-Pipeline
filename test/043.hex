@@ -1,0 +1,81 @@
+@0
+8002 // r2 = 0
+8501 // r1 = 'P'
+0120 // print 'P'
+8613 // r3 = 'a'
+0320 // print 'a'
+8734 // movl r4, 115
+9014 // r4 = 0x0173
+8005 // movl r5, 0
+9015 // r5 = 0x0100
+0456 // r6 = 's'
+0620 // print 's'
+0620 // print 's'
+80a0 // print '\n'
+8007 // movl r7, 0
+9017 // r7 = 0x0100 (data addr)
+84c8 // r8 = 'L'
+f718 // mem[0x0100] = r8
+f709 // r9 = mem[0x0100]
+0920 // print 'L'
+800a // movl r10, 0
+902a // r10 = 0x0200 (pair addr)
+8443 // r3 = 'D'
+8214 // r4 = '!'
+fa33 // stp r3,r10: mem[0x0200]=r3, mem[0x0202]=r4
+fa25 // ldp r5,r10: r5=mem[0x0200], r6=mem[0x0202]
+0520 // print 'D'
+0620 // print '!'
+80a0 // print '\n'
+83eb // r11 = jz target
+e20b // jz: taken (r2==0)
+8580 // SKIP
+84a0 // print 'J'
+800b // r11 = far
+910b //   (hi)
+e10b // jz: NOT taken (r1!=0)
+8750 // print 'u'
+84eb // r11 = jnz target
+e11b // jnz: taken (r1!=0)
+8580 // SKIP
+86d0 // print 'm'
+800b // r11 = far
+910b //   (hi)
+e21b // jnz: NOT taken (r2==0)
+8700 // print 'p'
+80a0 // print '\n'
+8ff3 // r3 = -1 (negative)
+862b // r11 = js target
+e32b // js: taken (r3<0)
+8580 // SKIP
+82b0 // print '+'
+8053 // r3 = 5 (positive)
+800b // r11 = far
+910b //   (hi)
+e32b // js: NOT taken (r3>=0)
+82d0 // print '-'
+874b // r11 = jns target
+e33b // jns: taken (r3>=0)
+8580 // SKIP
+82b0 // print '+'
+87cb // r11 = jns target (zero)
+e23b // jns: taken (r2==0, >=0)
+8580 // SKIP
+82b0 // print '+'
+8ff3 // r3 = -1
+800b // r11 = far
+910b //   (hi)
+e33b // jns: NOT taken (r3<0)
+82d0 // print '-'
+80a0 // print '\n'
+8331 // r1 = '3'
+8033 // r3 = 3 (counter)
+8018 // r8 = 1
+0120 // print digit
+0181 // r1--
+0383 // r3--
+890b // r11 = loop_top
+900b //   (hi)
+e31b // jnz: loop if r3!=0
+80a0 // print '\n'
+ffff // halt

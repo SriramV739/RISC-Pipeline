@@ -541,6 +541,7 @@ module main();
             endcase
 
         end
+        for(int i = 0; i!=0)
 
         if(pairrun==1 && pairStore) begin
             reg_raddr1=pairRt;

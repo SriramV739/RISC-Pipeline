@@ -1,0 +1,28 @@
+// test for forwarding
+@0
+8001 
+
+//pre load regs with "fail"
+8662    // r2 = 'f'
+8613    // r3 = 'a'
+8694    // r4 = 'i'
+86c5    // r5 = 'l'
+
+//overwrite with "PASS"
+
+8502    // movl r2, 0x50    r2 = P
+0210    // sub r0, r2, r1
+
+8413    // movl r3, 0x41    r3 = A
+0310    // sub r0, r3, r1
+
+8534    // movl r4, 0x53    r4 = S
+0410    // sub r0, r4, r1
+
+8535    // movl r5, 0x53    r5 = S
+0510    // sub r0, r5, r1
+
+80a2    // movl r2, 0x0a    r2 = \n
+0210    // sub r0, r2, r1
+
+ffff

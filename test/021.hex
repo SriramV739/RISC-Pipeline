@@ -1,0 +1,63 @@
+@0
+// forwarding-like RAW chains + load-use + stp/ldp stress.
+// Expected output is OK; you'll get F if you fail.
+
+// forward heavy RAW chains + branch stuff
+862e
+900e
+8051
+8032
+0123
+0324
+0435
+8fd6
+0567
+e71e
+8208
+9018
+8aa9
+
+// load use hazard
+f819
+f80a
+0a9b
+eb1e
+
+// movh / immediate dependency hazards
+8346
+9126
+8dc7
+9fe7
+834c
+912c
+8dcd
+9fed
+
+// stp / ldp + memory ordering hazards
+f83c
+800c
+800d
+f82c
+0c61
+e11e
+0d71
+e11e
+0c2c
+0d2d
+f83c
+800c
+800d
+f82c
+0626
+0727
+0c61
+e11e
+0d71
+e11e
+84f0
+84b0
+80a0 // OK
+ffff
+8460
+80a0
+ffff // FAIL

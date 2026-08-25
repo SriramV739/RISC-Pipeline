@@ -1,0 +1,70 @@
+@0
+// collatz from 27, should finish in 111 steps
+8006 // 0
+8017 // 1
+8ff8 // -1
+8029 // 2
+800a
+901a // use 0x0100 as scratch
+81b1
+8002
+fa31 // save n,steps
+816b
+e71b // jump
+
+// loop
+fa21
+801c
+01cd
+84ee
+ed0e
+0163
+0664
+826f
+
+// subtract by 2 until i know odd/even
+0395
+838e
+e52e
+0563
+0484
+844e
+e30e
+826e
+e71e // jump
+
+// odd case = 3n+1
+0615
+015b
+0b5b
+0b81
+846e
+e71e // jump
+
+// even case
+0461
+
+0282 // step++
+fa31
+816e
+e71e // jump
+
+// done, check steps
+86fc
+02cd
+866e
+ed1e // jnz r14,r13
+8430 // C
+8320 // 2
+8370 // 7
+8200 // ' '
+84f0 // O
+84b0 // K
+80a0 // \n
+ffff
+
+// fail
+8460 // F
+8530 // S
+80a0 // \n
+ffff

@@ -1,0 +1,24 @@
+@0
+8001  // movl r1, 0x00       ; r1 low byte = 0
+9021  // movh r1, 0x02       ; r1 = 0x0200 (store address)
+8682  // movl r2, 'h'        ; r2 = 104
+8693  // movl r3, 'i'        ; r3 = 105
+80a4  // movl r4, 0x0A       ; r4 = newline
+8025  // movl r5, 2          ; r5 = 2 (byte step)
+0056  // sub  r6, r0, r5     ; r6 = 0-2 = -2  (r0 always 0)
+f112  // st   r2, r1         ; mem[0x0200] = 'h'
+0161  // sub  r1, r1, r6     ; r1 = 0x0200-(-2) = 0x0202
+f113  // st   r3, r1         ; mem[0x0202] = 'i'
+0161  // sub  r1, r1, r6     ; r1 = 0x0202-(-2) = 0x0204
+f114  // st   r4, r1         ; mem[0x0204] = newline
+8001  // movl r1, 0x00       ; reset pointer low byte
+9021  // movh r1, 0x02       ; r1 = 0x0200 again
+f107  // ld   r7, r1         ; r7 = mem[0x0200] = 'h'
+0161  // sub  r1, r1, r6     ; r1 = 0x0202
+f108  // ld   r8, r1         ; r8 = mem[0x0202] = 'i'
+0161  // sub  r1, r1, r6     ; r1 = 0x0204
+f109  // ld   r9, r1         ; r9 = mem[0x0204] = newline
+0700  // sub  r0, r7, r0     ; print 'h'  (r7-0 = 'h', write to r0)
+0800  // sub  r0, r8, r0     ; print 'i'
+0900  // sub  r0, r9, r0     ; print newline
+ffff  // illegal             ; halt

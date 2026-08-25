@@ -1,0 +1,69 @@
+@0
+// set up values & jumps
+8011
+8322
+8643
+8104
+81a5
+82a6
+82c7
+
+// jump to start
+e005
+
+// print fail
+8660
+8610
+8690
+86c0
+ffff
+
+// start
+
+// r8 = 1000
+8e88 // movl r8, 232
+9038 // movh r8, 3
+
+// r9 = 50, r10 = 49
+0329 // sub r9, r3, r2
+091a // sub r10, r9, r1
+
+// r11 = 0
+f318 // st r8, r3
+f30b // ld r11, r3
+0b8b // sub r11, r11, r8
+
+// check values are right
+
+// for (int i = 8; i > 0; --i)
+//      for (int j = 125; j > 0; --j)
+//          --r8;
+//  if (r8 != 0) fail();
+808d
+87dc
+0818
+0c1c
+ec17
+0d1d
+ed16
+e814
+
+// if (r9 - 50 != 0) fail();
+832c
+09cc
+ec14
+
+// if (r10 - 49 != 0) fail();
+831c
+0acc
+ec14
+
+// if (r11 != 0) fail();
+eb14
+
+// pass!
+8700
+8610
+8730
+8730
+ffff

@@ -1,0 +1,95 @@
+@0000
+
+// hi all, here's the intent:
+// - run 12000 loops
+// - each loop executes 10 dependent ldp instructions (120000 total)
+// - first 5 use r1 chain, latter 5 use r2 chain (offset by +1 register)
+// - letter increment uses ldp result, so ldp cannot be ignored
+// should run ~200k instructions in total, but 120k of them are ldp (with load-dependencies)
+// theoretically takes ~450k cycles if stalling implemented
+
+// r1 = 0x0100 (start of ring A)
+8001
+9011
+
+// r11 = loop start address (byte address 0x001A)
+81ab
+900b
+
+// r9 = address to skip letter reset (byte address 0x003A)
+83a9
+9009
+
+// r12 = loop count (12000)
+8e0c
+92ec
+
+// constants:
+// r13 = 1, r10 = -1, r14 = 'A', r15 = '\n', r8 = 'Z'+1
+801d
+8ffa
+841e
+80af
+85b8
+
+// loop_start:
+// first 5 dependent ldp instructions on r1
+f121
+f121
+f121
+f121
+f121
+// latter 5 dependent ldp instructions on r2 (offset by +1 register)
+f222
+f222
+f222
+f222
+f222
+
+// print current letter and newline via writes to r0
+0e00
+0f00
+
+// r14 = r14 + 1, using r3 (expects r3 = -1)
+0e3e
+
+// if r14 != ('Z'+1), skip reset
+0e87
+e719
+// reset letter to 'A'
+841e
+
+// decrement loop counter and branch back if not zero
+0cdc
+ec1b
+
+// halt
+ffff
+
+@0080
+// ring A: 5 nodes at byte addresses 0x0100..0x0110
+// after 5x ldp r1,r1, r2 becomes 0x0200 (start of ring B)
+0104
+0000
+0108
+0000
+010c
+0000
+0110
+0000
+0100
+0200
+
+@0100
+// ring B: 5-step chain at byte addresses 0x0200..0x0210
+// after 5x ldp r2,r2, r3 becomes 0xffff (-1)
+0204
+0000
+0208
+0000
+020c
+0000
+0210
+0000
+0000
+ffff

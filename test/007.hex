@@ -1,0 +1,67 @@
+@0
+8fef // r15 = -2 (subtracting r15 adds 2)
+8341 //base addr r1 = 0x1234
+9121
+860e //r14 = adderss of fail
+// init mem
+// mem[1234] = 100
+// mem[1236] = 50
+8642
+8323
+f112
+01f4
+f413
+f106
+// data hazards! need to forward
+// ld -> movh
+9016 // r6 = 356
+f407
+9017 // r7 = 306
+0678 // r8 = 50
+8632 // precedence test
+81e2 
+// movl -> sub
+0828 // r8 = 20
+84d2 // precedence test
+8142 
+// check r8 is 20
+082a // r10 = 0 if correct
+ea1e
+// fail if r10 != 0
+800d
+// builds new addresses
+915d
+0df5
+05f6
+06f7
+07f8
+85a1
+80a2
+//this requires you to forward again!
+// will print PASS! if done correctly
+//tests forwarding of movl -> sub
+0123
+fd13
+8192
+0123
+f513
+8072
+0123
+f613
+0123
+f713
+8392
+0123
+f813
+fd00
+f500
+f600
+f700
+f800
+ffff
+// fail block
+8460
+8410
+8490
+84c0
+ffff

@@ -1,0 +1,41 @@
+// Hazard test
+
+//   movl r1, 0x40
+//   movl r2, 0x48        // RAW hazard: r2 is produced here and used immediately by the following stp
+//   movl r3, 0x41        // RAW hazard: r3 is produced here and used as the cracked second source of stp
+//   stp  r2, r1          // cracked stp hazards: depends on fresh r1, r2, and r3
+//   ldp  r4, r1          // cracked ldp hazards: depends on fresh r1
+//   sub  r0, r4, r0      // load use hazard: immediately consumes freshly loaded r4, also tests print behavior
+//   sub  r0, r5, r0      // load use hazard on the cracked second load result r5
+//   sub  r6, r4, r4      // RAW hazard on loaded r4
+//   movl r7, 0x18        // RAW hazard: r7 is produced here and immediately used as the branch target
+//   jz   r7, r6          // ALU to branch hazard on r6 and target register hazard on r7
+//   movl r0, 0x58        // wrong path: should be flushed
+//   movl r0, 0x58        // wrong path: should be flushed
+//   movl r8, 0x44        // jump to here
+//   movl r9, 0x5A        // RAW hazard: r9 is produced here and immediately used as store data
+//   st   r9, r8          // store address/data hazard: depends on fresh r8 and r9
+//   ld   r10, r8         // store to load hazard: should read back the recently stored value, also depends on fresh r8
+//   sub  r0, r10, r0     // load use hazard: immediately consumes loaded r10 and prints 'Z'
+//   movl r0, 0x0A
+//   ffff
+@0
+8401
+8482
+8413
+f132
+f124
+0400
+0500
+0446
+8187
+e607
+8580
+8580
+8448
+85a9
+f819
+f80a
+0a00
+80a0
+ffff

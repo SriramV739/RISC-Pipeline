@@ -1,0 +1,52 @@
+//tests flushing for all jump scenarios
+//if path is meant to be taken, flush instructions below
+//if path is not meant to be taken, taking it will jump to fail
+
+@0
+//constants
+8001 //movl r1, 0
+8012 //movl r2, 1
+8ff3 //movl r3, 0xff
+9ff3 //movh r3, 0xff
+8014 //movl r4, 1 
+858f
+900f //r15 = fail addr
+818e
+900e
+e10e //jz r14, r1  - take
+8460
+ffff
+e20f //jz r15, r2  - don't take
+824e
+900e
+e21e //jnz r14, r2  - take
+8460
+ffff
+e11f //jnz r15, r1  - don't take
+830e
+900e
+e32e //js r14, r3  - take
+8460
+ffff
+e42f //js r15, r4  - don't take
+83ce
+900e
+e43e //jns r14, r4  -take
+8460
+ffff
+e33f //jns r15, r3  -don't take
+0245 //sub r5, r2, r4, tests jz after arithmetic
+84ae
+900e
+e50e //jz r14, r5  - take
+8460
+ffff
+854e
+900e
+e13e //jns r14, r1  -take, edge case to check that 0 is treated as non negative
+8460
+ffff
+8500 //all flush tests passed - print P
+ffff
+8460 //failure, print F
+ffff

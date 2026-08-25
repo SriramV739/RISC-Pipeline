@@ -1,0 +1,60 @@
+@0 // This tests the possible data hazards: ld st. st ld. reg store into a reg read. reg Write after reg write. ld ld. You also need to handle control hazards otherwise the jumps wont work. 
+8201
+8552
+8003
+f112
+f103
+0324
+8165
+e405
+8466
+0600
+ffff // If you fail on the first F, you failed on the ld st
+8506
+0600
+8201
+8242
+8553
+f113
+f104
+f214
+f205
+0536
+8327
+e607
+8460
+ffff // If you fail on the second F, you failed on the st ld
+8500
+80a1
+8032
+0123
+0324
+8045
+0456
+8487
+e607
+8460
+ffff
+8500 // if you fail here, your reg didn't read the updated value
+0324
+8004
+8568
+e408
+8460
+ffff // if you fail here, your regs don't show your modifications in the right order.
+8500
+8201
+8302
+8553
+f112
+f213
+f104
+f405
+0536
+8707
+e607
+8460
+ffff // if you fail here, your ld ld doesn't work properly
+8500
+80a0
+ffff

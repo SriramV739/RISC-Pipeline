@@ -1,0 +1,327 @@
+// WELCOME TO THE SELF MODIFYING GAUNTLET
+// WHERE THE BINARY MORPHS AND TWISTS
+// CAN YOUR PIPELINE PASS THE SEVEN TRIALS
+// OR WILL IT SUCCUMB TO THE HAZARDS
+// ENTER AT ADDRESS 0 IF YOU DARE
+
+// TRIAL A: OPEN THE DOOR
+// -----------------------------------------------------------------------------
+// 0000: 8031     movl r1, 0x03        
+// 0002: 9e01     movh r1, 0xe0        r1 = 0xe003 = jz r3, r0 (jump to 0x000c)
+// 0004: 8082     movl r2, 0x08        r2 = 0x0008
+// 0006: 80c3     movl r3, 0x0c        r3 = 0x000c
+// 0008: f211     st r1, r2            this instruction stores into itself; becoming "jump to 0x000c" 
+// 000a: e002     jz r2, r0            jump back to 0x0008
+// 000c: 8001     movl r1, 0x00        
+// 000e: 9011     movh r1, 0x01        r1 = 0x0100
+// 0010: 8410     movl r0, 0x41        print('A')
+// 0012: e001     jz r1, r0            jump to 0x0100
+@0
+8031
+9e01
+8082
+80c3
+f211
+e002
+8001
+9011
+8410
+e001
+
+// TRIAL B: BARRIERS
+// -----------------------------------------------------------------------------
+// 0100: 80f1     movl r1, 0x0f        
+// 0102: 9801     movh r1, 0x80        r1 = 0x800f = movl r15, 0x00 (effectively a no-op)
+// 0104: 80e2     movl r2, 0x0e        
+// 0106: 9012     movh r2, 0x01        r2 = 0x010e
+// 0108: 8103     movl r3, 0x10        
+// 010a: 9013     movh r3, 0x01        r3 = 0x0110
+// 010c: 8fe4     movl r4, 0xfe        r4 = 0xfffe (-2)
+// 010e: 0343     sub r3, r3, r4       r3 = r3 + 2
+// 0110: f311     st r1, r3            repeatedly store no-ops into instructions in front of it (starting with 0x0112)
+// 0112: ffff     halt                 will get replaced on the first iteration
+// 0114: e002     jz r2, r0            jump back to 0x010e (r3 = r3 + 2)
+// 0116: e002     jz r2, r0            
+// 0118: e002     jz r2, r0            
+// 011a: e002     jz r2, r0            
+// 011c: e002     jz r2, r0            
+// 011e: e002     jz r2, r0            
+// 0120: e002     jz r2, r0            
+// 0122: e002     jz r2, r0            
+// 0124: e002     jz r2, r0            
+// 0126: e002     jz r2, r0            
+// 0128: 8001     movl r1, 0x00        
+// 012a: 9021     movh r1, 0x02        r1 = 0x0200
+// 012c: 8420     movl r0, 0x42        print('B')
+// 012e: e001     jz r1, r0            jump to 0x0200
+@80
+80f1
+9801
+80e2
+9012
+8103
+9013
+8fe4
+0343
+f311
+ffff
+e002
+e002
+e002
+e002
+e002
+e002
+e002
+e002
+e002
+e002
+8001
+9021
+8420
+e001
+
+// TRIAL C: THROWN FOR A LOOP
+// -----------------------------------------------------------------------------
+// 0200: 8641     movl r1, 0x64        r1 = 100 (loop counter)
+// 0202: 8012     movl r2, 0x01        r2 = 1 (loop decrement)
+// 0204: 8143     movl r3, 0x14        
+// 0206: 9023     movh r3, 0x02        r3 = 0x0214
+// 0208: 8804     movl r4, 0x80        
+// 020a: 9024     movh r4, 0x02        r4 = 0x0280
+// 020c: 8865     movl r5, 0x86        
+// 020e: 9025     movh r5, 0x02        r5 = 0x0286
+// 0210: 8106     movl r6, 0x10        
+// 0212: 9e06     movh r6, 0xe0        r6 = 0xe010 = jnz r0, r0 (no-op)
+// 0214: e004     jz r4, r0            jump to 0x0280 (once the loop finishes, a no-op is stored here)
+// 0216: 8001     movl r1, 0x00        
+// 0218: 9031     movh r1, 0x03        r1 = 0x0300
+// 021a: 8430     movl r0, 0x43        print('C')
+// 021c: e001     jz r1, r0            jump to 0x0300
+// -----------------------------------------------------------------------------
+// 0280: 0121     sub r1, r1, r2       decrement r1 by 1
+// 0282: e115     jnz r5, r1           jump to 0x0286 if r1 is not 0
+// 0284: f316     st r6, r3            store a no-op into 0x0214, ending the loop
+// 0286: e003     jz r3, r0            jump back to 0x0214
+@100
+8641
+8012
+8143
+9023
+8804
+9024
+8865
+9025
+8106
+9e06
+e004
+8001
+9031
+8430
+e001
+@140
+0121
+e115
+f316
+e003
+
+// TRIAL D: DOUBLE TROUBLE
+// -----------------------------------------------------------------------------
+// 0300: 8ff1     movl r1, 0xff        
+// 0302: 9ff1     movh r1, 0xff        r1 = 0xffff
+// 0304: 8402     movl r2, 0x40        
+// 0306: 9842     movh r2, 0x84        r2 = 0x8440 = movl r0, 0x44 (print('D')) 
+// 0308: 80c3     movl r3, 0x0c        
+// 030a: 9033     movh r3, 0x03        r3 = 0x030c
+// 030c: f331     stp r1, r3           stores r1 into itself, r2 into the next instruction
+// 030e: ffff     halt                 this instruction becomes print('D')
+// 0310: 8001     movl r1, 0x00        
+// 0312: 9041     movh r1, 0x04        r1 = 0x0400
+// 0314: e001     jz r1, r0            jump to 0x0400
+@180
+8ff1
+9ff1
+8402
+9842
+80c3
+9033
+f331
+ffff
+8001
+9041
+e001
+
+// TRIAL E: MATRYOSHKA
+// -----------------------------------------------------------------------------
+// 0400: 8801     movl r1, 0x80        
+// 0402: 9041     movh r1, 0x04        r1 = 0x0480
+// 0404: 8002     movl r2, 0x00        
+// 0406: 9052     movh r2, 0x05        r2 = 0x0500
+// 0408: 8ff3     movl r3, 0xff        
+// 040a: 9ff3     movh r3, 0xff        r3 = 0xffff = halt
+// 040c: 8504     movl r4, 0x50        
+// 040e: 9844     movh r4, 0x84        r4 = 0x8450 = movl r0, 0x45 (print('E'))
+// 0410: 8335     movl r5, 0x33        
+// 0412: 9f15     movh r5, 0xf1        r5 = 0xf133 = stp r3, r1 
+// 0414: 8156     movl r6, 0x15        
+// 0416: 9f16     movh r6, 0xf1        r6 = 0xf115 = st r5, r1
+// 0418: 8217     movl r7, 0x21        
+// 041a: 9e67     movh r7, 0xe6        r7 = 0xe621 = js r1, r6
+// 041c: 8368     movl r8, 0x36        
+// 041e: 9f18     movh r8, 0xf1        r8 = 0xf136 = stp r6, r1
+// 0420: 8189     movl r9, 0x18        
+// 0422: 9f19     movh r9, 0xf1        r9 = 0xf118 = st r8, r1
+// 0424: 831a     movl r10, 0x31       
+// 0426: 9e2a     movh r10, 0xe2       r10 = 0xe231 = jns r1, r2
+// 0428: 839b     movl r11, 0x39       
+// 042a: 9f1b     movh r11, 0xf1       r11 = 0xf139 = stp r9, r1
+// 042c: 81bc     movl r12, 0x1b       
+// 042e: 9f1c     movh r12, 0xf1       r12 = 0xf11b = st r11, r1
+// 0430: 811d     movl r13, 0x11       
+// 0432: 9efd     movh r13, 0xef       r13 = 0xef11 = jnz r1, r15
+// 0434: 83ce     movl r14, 0x3c       
+// 0436: 9f1e     movh r14, 0xf1       r14 = 0xf13c = stp r12, r1
+// 0438: 801f     movl r15, 0x01       
+// 043a: 9e0f     movh r15, 0xe0       r15 = 0xe001 = jz r1, r0
+// 043c: e001     jz r1, r0            jump to 0x0480
+// -----------------------------------------------------------------------------
+// 0480: f13e     stp r14, r1          repeatedly stores another store/store pair onto itself
+// 0482: ffff     halt                 is always a jump to 0x0480, until the end, when it becomes print('E')
+// 0484: e002     jz r2, r0            jump to 0x0500
+@200
+8801
+9041
+8002
+9052
+8ff3
+9ff3
+8504
+9844
+8335
+9f15
+8156
+9f16
+8217
+9e67
+8368
+9f18
+8189
+9f19
+831a
+9e2a
+839b
+9f1b
+81bc
+9f1c
+811d
+9efd
+83ce
+9f1e
+801f
+9e0f
+e001
+@240
+f13e
+ffff
+e002
+
+// TRIAL F: INSEPARABLE PAIR
+// -----------------------------------------------------------------------------
+// 0500: 8802     movl r2, 0x80        
+// 0502: 9052     movh r2, 0x05        r2 = 0x0580
+// 0504: 8823     movl r3, 0x82        
+// 0506: 9053     movh r3, 0x05        r3 = 0x0582
+// 0508: 8004     movl r4, 0x00        
+// 050a: 9064     movh r4, 0x06        r4 = 0x0600
+// 050c: f314     st r4, r3            stores r4 = 0x0600 into address r3 = 0x0582
+// 050e: f220     ldp r0, r2           loads mem[r2 = 0x0580] = 0xff46 into r0, printing 'F', then mem[r2 + 2 = 0x0582] = 0x0600 into r1
+// 0510: e001     jz r1, r0            jump to r1 = 0x0600
+// -----------------------------------------------------------------------------
+// 0580: ff46     data 0xff46          
+// 0582: 0584     data 0x0584          becomes 0x0600
+// 0584: ffff     data 0xffff          
+@280
+8802
+9052
+8823
+9053
+8004
+9064
+f314
+f220
+e001
+@2c0
+ff46
+0584
+ffff
+
+// TRIAL G: LAUNCH
+// -----------------------------------------------------------------------------
+// 0600: 8001     movl r1, 0x00        
+// 0602: 9011     movh r1, 0x01        r1 = 0x0100 (number of replications = 256)
+// 0604: 8012     movl r2, 0x01        r2 = 0x0001 (replications decrement)
+// 0606: 8143     movl r3, 0x14        r3 = 0x0014 (code size)
+// 0608: 8004     movl r4, 0x00        
+// 060a: 9074     movh r4, 0x07        r4 = 0x0700 (load pointer)
+// 060c: 0035     sub r5, r0, r3       
+// 060e: 0455     sub r5, r4, r5       r5 = 0x0700 - (-0x0014) = 0x0714 (store pointer)
+// 0610: 8fe6     movl r6, 0xfe        r6 = 0xfffe = -2 (pointer increments)
+// 0612: 8fc7     movl r7, 0xfc        r7 = 0xfffc = -4 (loop start offset)
+// 0614: 81ef     movl r15, 0x1e       
+// 0616: 906f     movh r15, 0x06       r15 = 0x061e (ending address)
+// 0618: 8008     movl r8, 0x00        
+// 061a: 9078     movh r8, 0x07        r8 = 0x0700
+// 061c: e008     jz r8, r0            jump to 0x0700
+// 061e: 800e     movl r14, 0x00       
+// 0620: 91be     movh r14, 0x1b       r14 = 0x1b00 = 0x0700 + 0x0100 * 0x0014
+// 0622: 0e4e     sub r14, r14, r4     integrity check; check that your load pointer is indeed at the right place   
+// 0624: 82cf     movl r15, 0x2c       
+// 0626: 906f     movh r15, 0x06       
+// 0628: ee1f     jnz r15, r14         don't print if bad
+// 062a: 8470     movl r0, 0x47        
+// 062c: ffff     halt                 
+// -----------------------------------------------------------------------------
+// 0700: 0478     sub r8, r4, r7       r8 = r4 (load pointer) - r7 (loop counter) (r8 is now the loop start address)
+// 0702: 0039     sub r9, r0, r3       r9 = 0 - r3 (r9 = loop counter; how much code is left to copy)
+// 0704: f40a     ld r10, r4           load code from load pointer
+// 0706: f51a     st r10, r5           store code into store pointer
+// 0708: 0464     sub r4, r4, r6       increment load pointer
+// 070a: 0565     sub r5, r5, r6       increment store pointer
+// 070c: 0969     sub r9, r9, r6       increment loop counter
+// 070e: e918     jnz r8, r9           go back to the start of loop if there is still more code to copy (r9 != 0)
+// 0710: 0121     sub r1, r1, r2       we've replicated our code once; decrement # of replications remaining
+// 0712: e10f     jz r15, r1           jump back, all the way to 0x061e
+@300
+8001
+9011
+8012
+8143
+8004
+9074
+0035
+0455
+8fe6
+8fc7
+81ef
+906f
+8008
+9078
+e008
+800e
+91be
+0e4e
+82cf
+906f
+ee1f
+8470
+ffff
+@380
+0478
+0039
+f40a
+f51a
+0464
+0565
+0969
+e918
+0121
+e10f

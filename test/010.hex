@@ -1,0 +1,222 @@
+// ; ------------------------------------------------------------
+// ; pair-load / pair-store hazard testcase
+// ; prints one char per case:
+// ;   p = passed
+// ;   f = failed
+// ; ------------------------------------------------------------
+// 
+//         ; case 1: "dual" dependency
+//         ; ldp loads both the data and the destination address used by stp.
+//         ; stp %r1, %r2 must forward both operands correctly.
+//         ldp %r1, pair1_src
+//         stp %r1, %r2
+//         ldp %r3, %r2
+// 
+//         movw %r5, 0x1111
+//         jeq c1_ok1, %r3, %r5
+// c1_fail:
+//         print 'f'
+//         jmp case2
+// c1_ok1:
+//         movw %r5, pair1_dst
+//         jeq c1_pass, %r4, %r5
+//         jmp c1_fail
+// c1_pass:
+//         print 'p'
+//         jmp case2
+// 
+//         ; case 2: partial memory raw
+//         ; store pair, then load from the second word of that store.
+//         ; the load should see the second stored word and the next untouched word.
+// case2:
+//         ldp %r1, pair2_src
+//         stp %r1, %r2
+// 
+//         movw %r3, pair2_dst
+//         add %r3, %r3, 2
+//         ldp %r5, %r3
+// 
+//         movw %r7, pair2_dst
+//         jeq c2_ok1, %r5, %r7
+// c2_fail:
+//         print 'f'
+//         jmp case3
+// c2_ok1:
+//         movw %r7, 0xeeee
+//         jeq c2_pass, %r6, %r7
+//         jmp c2_fail
+// c2_pass:
+//         print 'p'
+//         jmp case3
+// 
+//         ; case 3: memory + register raw
+//         ; two pair-loads feed one pair-store: one ldp supplies the data,
+//         ; the other ldp supplies the store address.
+//         ; then we load the stored pair back.
+// case3:
+//         ldp %r1, pair3_data
+//         ldp %r3, pair3_addr
+//         stp %r1, %r3
+//         ldp %r5, %r3
+// 
+//         movw %r7, 0x5555
+//         jeq c3_ok1, %r5, %r7
+// c3_fail:
+//         print 'f'
+//         jmp done
+// c3_ok1:
+//         movw %r7, 0x6666
+//         jeq c3_pass, %r6, %r7
+//         jmp c3_fail
+// c3_pass:
+//         print 'p'
+//         jmp done
+// 
+// done:
+//         print '\n'
+//         hlt
+// 
+// ; ------------------------------------------------------------
+// ; data
+// ; ------------------------------------------------------------
+// 
+// ; case 1:
+// ; pair1_src = { data, destination address }
+// pair1_src:
+//         .word 0x1111
+//         .word pair1_dst
+// pair1_dst:
+//         .word 0xaaaa
+//         .word 0xbbbb
+// 
+// ; case 2:
+// ; pair2_src = { data, destination address }
+// ; pair2_dst has two extra untouched words after the store target
+// pair2_src:
+//         .word 0x3333
+//         .word pair2_dst
+// pair2_dst:
+//         .word 0xcccc
+//         .word 0xdddd
+//         .word 0xeeee
+//         .word 0xffff
+// 
+// ; case 3:
+// ; data pair and address pair are produced by separate ldp instructions
+// pair3_data:
+//         .word 0x5555
+//         .word 0x6666
+// pair3_addr:
+//         .word pair3_dst
+//         .word pair3_dst+2
+// pair3_dst:
+//         .word 0x1357
+//         .word 0x2468
+@0
+8b6f
+900f
+ff21
+f231
+f223
+8115
+9115
+035c
+81ef
+900f
+ec0f
+8660
+836f
+900f
+e00f
+8ba5
+9005
+045c
+82ef
+900f
+ec0f
+816f
+e00f
+8700
+836f
+900f
+e00f
+8bef
+900f
+ff21
+f231
+8c23
+9003
+8fef
+03f3
+f325
+8c27
+9007
+057c
+85cf
+900f
+ec0f
+8660
+874f
+900f
+e00f
+8ee7
+9ee7
+067c
+86cf
+900f
+ec0f
+854f
+e00f
+8700
+874f
+900f
+e00f
+8caf
+900f
+ff21
+8cef
+900f
+ff23
+f331
+f325
+8557
+9557
+057c
+898f
+900f
+ec0f
+8660
+8b2f
+900f
+e00f
+8667
+9667
+067c
+8aaf
+900f
+ec0f
+890f
+900f
+e00f
+8700
+8b2f
+900f
+e00f
+80a0
+ffff
+1111
+00ba
+aaaa
+bbbb
+3333
+00c2
+cccc
+dddd
+eeee
+ffff
+5555
+6666
+00d2
+00d4
+1357
+2468

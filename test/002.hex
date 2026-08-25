@@ -1,0 +1,76 @@
+//tests for a bunch of data hazards
+@0000
+//setup
+84a1 //r1 = 74
+8032 //r2 = 3
+800f //r15 = 0
+80ad //r13 = newline
+
+// back-to-back forwarding, three subs in a row touching r1
+0123 //r3 = 71
+0324 //r4 = 68
+0425 //r5 = 65
+
+// print all of the result registers
+03f0 //71 = G
+04f0 //68 = D
+05f0 //65 = A
+0df0 //newline
+
+// leaving one instruction gap (mem -> ex forwarding)
+0126 //r6 = 74 - 3 = 71
+8007 //filler movl
+0628 //r8 = 71 - 3 = 68
+
+//should print ("D\n")
+08f0 //68 = D
+0df0 //newline
+
+//write to the same reg repeatedly (forwarding chain)
+0121 //r1 = 71
+0121 //r1 = 68
+0121 //r1 = 65
+
+//print r1
+01f0 //A
+0df0 //newline
+
+//load use hazard (should stall and forward from writeback stage)
+8009 
+9019 //r9 = 0x0100 (memaddr)
+f90a //load value (0x48 or 72) into r10
+0a2b //r11 = 72 - 3 = 69
+
+0bf0 //print E
+0df0 //newline
+
+//load with a gap in between (forward from writeback without stall)
+f90a //load 72 from 0x0100 into r10
+8007 //filler movl
+0a2c //r12 = 72 - 3 = 69
+
+//print "E\n"
+0cf0 //69 = E
+0df0 
+
+// forwarding into store address (sub result used as address by st immediately)
+
+804e 
+901e //r14 = 0x104 (memaddr)
+8026 //r6 = 2 
+0e6e //r14 = 0x104 - 2 = 0x102
+fe11 //mem[0x0102] = 65
+fe03 //load 0x0102 into r3
+03f0 //print A'
+0df0 //newline
+
+// forwarding into store data
+0124 //r4 = 65-3 = 62 -- forwarded data into st
+fe14 //mem[0x0102] = 62
+fe03 //ld r3 = 62
+03f0 //print r3 = 62 = '>'
+0df0 //newline
+
+ffff
+@0080
+0048

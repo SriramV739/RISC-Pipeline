@@ -1,0 +1,39 @@
+@0
+80
+01 //0 in r1
+8f
+f2 //-1 in r2
+80
+a3 //10 in r3
+e1
+03 //jump to 10 if r1 == 0
+84
+e0 //print N 
+85
+90 //line 10, print Y
+81
+23 //18 in r3
+e2
+13 //jump to 18 if r2 != 0
+84
+e0 //print N 
+85
+90 //line 18, print Y
+81
+a3 //18 in r3
+e2
+23 //jump to 26 if r2 < 0
+84
+e0 //print N 
+85
+90 //line 26, print Y
+81
+23 //18 in r3
+e1
+33 //jump to 34 if r1 >= 0
+84
+e0 //print N 
+85
+90 //line 34, print Y
+80
+a0

@@ -1,0 +1,12 @@
+@0
+8201 // r1 = base addr
+8012 // r2 = 1
+85a3 // r3 = 'Z'
+f132 // stp r2, r1
+8015 // r5 = 1
+8146 // r6 = halt addr
+f12f // ldp r15, r1
+0f54 // r4 = r15 - r5
+e406 // if zero, jump
+8580 // wrong path
+ffff // halt

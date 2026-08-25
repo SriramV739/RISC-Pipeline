@@ -1,0 +1,5 @@
+# keep programs and expected output, ignore anything the sim writes here
+*
+!*.hex
+!*.ok
+!.gitignore

@@ -1,0 +1,28 @@
+@0 // Tests pipeline flushing on branches
+8011 // Sets up subtraction for branch
+8022
+0213
+80e4
+e314 // Branch not zero
+8580 // In pipeline but needs to be skipped by branch (prints 'X')
+8580 // Same here
+8680 // Branch target print 'h'
+0115 // Sets up subtraction for branch
+8186
+e506 // Branch zero
+8590 // Also needs to be flushed (prints 'Y')
+8690 // Branch target print 'i'
+80a0 // Newline
+0127 // Set up js jump
+8284
+e724
+8410 // Unreachable print
+8410
+8410
+8740 // prints 't'
+8324
+e734 // jns jump
+8730 // falls through to print 's'
+80a0
+ffff // Halts
+8420 // This should be unreachable

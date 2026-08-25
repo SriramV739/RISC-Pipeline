@@ -1,0 +1,116 @@
+/*
+// we will refer to 0200 and 0202 as memory locations
+
+@0
+// put addresses into r7 as a 0 register, r2 as 0200 and r3 as 0202
+movl r7, 0x00
+movh r7, 0x00
+movl r2, 0x00
+movh r2, 0x02
+movl r3, 0x02
+movh r3, 0x02
+
+// testing forwarding of MEM from ST to LD
+movl r4, 0x48 // 'H'
+st r4, r2
+ld r5, r2 // if forward correctly this should ld H instead of some uninitailized/0 val
+sub r0, r5, r7
+
+// testing forwarding from ST to LD with two distance now
+movl r4, 0x69
+st r4, r2
+movl r15, 0x00
+ld r5, r2 // same exact thing if forward this loads i instead of H
+sub r0, r5, r7
+
+// testing forwarding with distance 3, i do not knwo why you would have three stages but good to test
+movl r4, 0x41
+st r4, r2
+movl r15, 0x00
+movl r15, 0x00
+ld r5, r2
+sub r0, r5, r7
+
+// reg + mem forwarding
+movl r4, 0x42 // r4 = B
+st r4, r3 // store B
+sub r0, r4, r7 // reg should forward B immediately
+ld r6, r3 // load again to test forwarding
+sub r0, r6, r7
+
+// cold load testing for forwarding
+movl r4, 0x43
+st r4, r2
+movl r15, 0x00
+movl r15, 0x00
+movl r15, 0x00
+ld r5, r2
+sub r0, r5, r7
+
+// just testing if mov prints at all, should be freebie
+movl r0, 0x21
+
+// reg forwarding again used for ld this time
+movl r8, 0x00
+movh r8, 0x02
+ld r9, r8 // ld r8
+sub r0, r9, r7
+
+// store to load forwarding
+movl r4, 0x44
+movl r10, 0x02
+movh r10, 0x02
+st r4, r10 // store D using r10
+ld r11, r10 // now should get D
+sub r0, r11, r7
+*/
+
+@0200 0000
+@0202 0000
+
+@0
+8007
+9007
+8002
+9022
+8023
+9023
+8484
+F214
+F205
+0570
+8694
+F214
+800F
+F205
+0570
+8414
+F214
+800F
+800F
+F205
+0570
+8424
+F314
+0470
+F306
+0670
+8434
+F214
+800F
+800F
+800F
+F205
+0570
+8210
+8008
+9028
+F809
+0970
+8444
+802A
+902A
+FA14
+FA0B
+0B70
+FFFF

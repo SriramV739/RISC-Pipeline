@@ -1,0 +1,22 @@
+
+// Extremely simple test case that checks for the hazard
+// where an instruction edits a next instruction that is pipelined, 
+// requiring a flush to complete the test case (or funky business).
+// Super simple, hopefully can help someone debug this hazard!
+
+@0
+
+// r1 = 0x8420
+8201
+9841
+
+// r2 = pc @ line 20
+8082
+
+// replaces line 20 with r1's contents
+f211
+
+// hopefully prints 'B' not 'A'
+8410
+
+ffff

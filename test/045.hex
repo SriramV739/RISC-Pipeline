@@ -1,0 +1,43 @@
+@0
+// test init: print "hi"
+8680
+8690
+80a0
+// 1: sub
+8aa1
+85a2
+0123
+0300
+8310
+80a0
+// 2: jnz
+81a1
+8022
+8013
+87a4
+0400
+0232
+0424
+e211
+80a0
+8500
+8320
+80a0
+// 3: movl after sub after ld
+8fe1
+9ff1
+8792
+f112
+8413
+f103
+8ff4
+0344
+8423
+0400
+80a0
+8500
+8330
+80a0
+ffff
+// print F if no stop after halt
+8460

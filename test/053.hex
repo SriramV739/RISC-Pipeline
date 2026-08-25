@@ -1,0 +1,81 @@
+@0
+//r15 points at the failure handler, r1 points at the data block
+874f
+87a1
+f104
+8ef2
+9be2
+0426
+830d
+e61f
+
+//check ldp against the initial two data words
+f124
+8fe3
+9ca3
+0536
+820c
+831d
+e60c
+e21f
+
+//overwrite those words with stp, then read them back with ldp
+8342
+9122
+8783
+9563
+f132
+8004
+8005
+f124
+0426
+832d
+e61f
+0536
+840c
+833d
+e60c
+e21f
+
+//check negative, zero, sign and not-sign branch behavior
+8808
+834d
+e80f
+835d
+e83f
+0236
+854c
+836d
+e62c
+e21f
+0326
+85ec
+837d
+e63c
+e21f
+
+//check movh low-byte preservation plus single-word st/ld
+9ab8
+87ea
+fa18
+fa0b
+0b86
+838d
+e61f
+
+//success path
+84f0
+84b0
+80a0
+ffff
+
+//failure path where we print the failure digit stored in r13
+0d00
+80a0
+ffff
+
+@3d
+//data words at byte address 0x7a
+beef
+cafe
+0000

@@ -1,0 +1,14 @@
+// Pipeline hazard test
+// Tests: RAW hazard, movl+movh hazard, taken branch with flush
+
+@0
+84f1
+0100
+84b2
+9002
+0200
+8103
+e003
+ffff
+80a0
+ffff

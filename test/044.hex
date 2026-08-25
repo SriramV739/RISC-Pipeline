@@ -1,0 +1,39 @@
+@0
+// i included some comments so you can see what each line should do and expected behavior
+// gl :)
+// prints numbers as you enter a block and prints letters if you succeeded in that block
+8310 // movl r0, 0x31- print '1'
+8006 // movl r6, 0x00- r6 = 0
+006b // sub r11, r0, r6 -r0 must read as 0
+8610 // movl r0, 0x61 - print 'a'
+
+8320 // movl r0, 0x32-print '2'
+8345 // movl r5, 0x34
+9125 // movh r5, 0x12-r5 = 0x1234
+834c // movl r12, 0x34
+912c // movh r12, 0x12-r12 = 0x1234
+05cb // sub r11, r5, r12-should be 0
+8620 // movl r0, 0x62 - we gucci, print 'b' and we move
+
+8330 // movl r0, 0x33 - print '3'
+840d // movl r13, 0x40 - base address
+8aae // movl r14, 0xaa
+955e // movh r14, 0x55- r14 = 0x55aa
+fd1e // st r14, r13 - mem[0x40] = 0x55aa
+fd0f // ld r15, r13 - load it back into r15
+0feb // sub r11, r15, r14 - should be 0
+8630 // movl r0, 0x63 - print 'c'
+
+8340 // movl r0, 0x34 - print '4'
+8444 // movl r13, 0x44- base address for pair operationss
+84f2 // movl r2, 0x4f - 'O'
+84b3 // movl r3, 0x4b - 'K'
+fd32 // stp r2, r13  - mem[0x44] = O, mem[0x46] = K
+fd2a // ldp r10, r13 - load pair back into r10/r11
+0a2c // sub r12, r10, r2 -check first word
+0b3c // sub r12, r11, r3 -check second word
+8640 // movl r0, 0x64 - print 'd'
+0a00 // sub r0, r10, r0 -print loaded 'O'
+0b00 // sub r0, r11, r0 - print loaded 'K'
+80a0 // movl r0, 0x0a - newline
+ffff // done

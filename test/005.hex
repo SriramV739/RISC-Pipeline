@@ -1,0 +1,34 @@
+@0
+8730 // tests memory access, registers, and many hazards
+8740
+8610
+8720
+8740
+80a0
+8c31 // 1. Write to register
+0100
+8c32 // 2. Check sign extension
+9ff2
+0212
+e210
+0111 // 3. Try using the same register for rA rB and rT
+e110
+82a1 // 4. Self modifying code: r1 = 0x28
+8c82 // r2 = [movl 0x9c, r8]
+9892
+8123 // r3 = [st r2, r1]
+9f13
+8008
+f113 // Set next instruction to r3: [st r2, r1]
+e000 // Target addr (gets overriden): [jz r0, r0] -> [st r2, r1] -> [movl 0x9c, r8]
+e801 // Jump to previous instruction to execute it again (checks branch hazard too ig)
+0800
+80a0 // Print newline
+8801 // r1 = 0xff80
+8802 // r2 = 0xff80
+8828 // r8 = 0xff82
+f131 // stp r1, r1
+f803 // ld r3, r8 (checks that stp worked + memory read-after-write)
+f324 // ldp r4, r3 (ld -> ldp requires stalling 2 consecutive times: one because of ld-use and one to crack ldp)
+e500 // jz r0, r5 (checks that ldp worked + ldp-use hazard)
+ffff // you made it Ü

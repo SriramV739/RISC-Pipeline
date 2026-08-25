@@ -1,0 +1,32 @@
+//stress testing forwarding or stalling implementation for read-afer-write dependencies
+//the flushing method will fail because it takes 5x as many cycles per iteration
+
+@0
+//move 10,000 into r1 (10,000 loop iterations)
+8101 //2
+9271 //4
+//move 5000 into r2 (memory address 5000)
+8882 //6
+9132 //8
+//move PC-instruction-of-loop (16) into r4
+8104 //10
+//move 1 into r5 (decrementer)
+8015 //12
+
+// pre loop checkpoint
+// mov 0x53 (S) into r0
+8530 //14
+
+//loop: 
+//store r1 into memory address r2
+f211 //16
+//load memory address r2 into register r3
+f203 //18
+//subtract 1 (r5) from r3 into r1
+0351 //20
+//jump to loop: if r1 is not 0
+e114 //22
+
+// post loop checkpoint
+// mov 0x45 (E) into r0
+8450 //24

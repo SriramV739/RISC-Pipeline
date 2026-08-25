@@ -1,0 +1,86 @@
+// // Check various hazards
+// 
+//     // Branch flushes the pipeline and does not execute the following
+//     // instruction:
+//     movw %r5, 10
+//     jnz skip, %r5
+//     movl %r5, 0
+// skip:
+//     // If the above movl occurs, this will jump to wa
+//     jz wa, %r5
+// 
+//     // Read after write hazard
+//     movl %r6, 87
+//     movw %r5, 10000
+//     movl %r10, 67
+//     st %r10, %r5
+//     ld %r6, %r5
+//     // If the load happens prior to the store completing, 'W' will be printed
+//     sub %r0, %r6, %r0
+// 
+//     // Write after read hazard
+//     movw %r5, 10000
+//     movl %r10, 87
+//     ld %r6, %r5
+//     st %r10, %r5
+//     // If the store updates the loaded value, 'W' will be printed
+//     sub %r0, %r6, %r0
+// 
+//     jmp print_ac
+// 
+// wa:
+//     jmp print_wa
+// 
+// print_wa:
+//     movl %r0, 87
+//     movl %r0, 10
+//     jmp end
+// 
+// print_ac:
+//     movl %r0, 67
+//     movl %r0, 10
+//     jmp end
+// 
+// end:
+//     // Halt using a malformed jump
+//     .word 0xE050
+
+@0
+80a5
+80af
+900f
+e51f
+8005
+830f
+900f
+e50f
+8576
+8105
+9275
+843a
+f51a
+f506
+0600
+8105
+9275
+857a
+f506
+f51a
+0600
+840f
+900f
+e00f
+836f
+900f
+e00f
+8570
+80a0
+84af
+900f
+e00f
+8430
+80a0
+84af
+900f
+e00f
+e050

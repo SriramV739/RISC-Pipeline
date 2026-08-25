@@ -1,0 +1,21 @@
+// this tests your branch prediction
+// test 1: do you even have a branch predictor, jnz taken 29999 out of 30000 times
+// test 2: do you have a semi okay branch predictor (we talked abt this in class), branch that flips taken not-taken (15K each)
+@0
+8301
+9751
+8012
+8983
+93a3
+80e5
+8126
+0134
+e426
+0121
+e115
+8700
+8610
+8730
+8730
+80a0
+ffff

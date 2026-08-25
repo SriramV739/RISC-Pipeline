@@ -1,0 +1,13 @@
+@0
+8411 // movl r1, 0x41       load 'A' (65) into r1
+9001 // movh r1, 0x00       r1 = (r1 & 0xff) | 0 = 65; tests movh forwarding (rt is both src and dst)
+0102 // sub r2, r1, r0      r2 = r1 - 0 = 65; tests sub forwarding from movh result
+9002 // movh r2, 0x00       r2 = (r2 & 0xff) | 0 = 65; tests movh forwarding from sub result
+0203 // sub r3, r2, r0      r3 = r2 - 0 = 65; forwarding chain
+0302 // sub r2, r3, r0      r2 = r3 - 0 = 65; tests r3->r2 forwarding
+9002 // movh r2, 0x00       r2 = (r2 & 0xff) | 0 = 65; tests movh forwarding from sub again
+0200 // sub r0, r2, r0      r0 as dst prints chr(65) = 'A'; r0 as src reads 0
+80a0 // movl r0, 10         prints newline
+ffff // halt
+
+// tests movh forwarding hazard, sub->sub forwarding chain, and that r0 always reads 0

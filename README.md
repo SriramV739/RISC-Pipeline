@@ -50,4 +50,4 @@ make clean
 
 `make test` copies each `test/*.hex` into `mem.hex`, runs the CPU, and diffs the printed output against the matching `.ok` file.
 
-Notes on the design (forwarding, predictor, pair ops) are in `REPORT.txt`
+Notes on the design (forwarding, predictor, pair ops) are in `REPORT.txt`.

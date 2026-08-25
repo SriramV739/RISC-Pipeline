@@ -1,0 +1,22 @@
+// tests movl/movh, ld/st data hazards, sub, jz branching, and output
+@0
+8401
+9001
+8482
+f112
+f105
+8008
+0580
+8453
+0380
+8324
+81e6
+8007
+e706
+ffff
+ffff
+0580
+0380
+0480
+80a0
+ffff

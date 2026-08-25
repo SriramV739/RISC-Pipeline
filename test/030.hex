@@ -1,0 +1,43 @@
+@0
+// r1 will store the start of the data segment
+8601
+// Load the first data element into r2
+f102
+// Subtract 2 from r2 five times - tests read-after-write behavior
+8023
+0232
+0232
+0232
+0232
+0232
+// Print r2
+0200
+// r1 will get the next data
+8621
+// Store an "i" in the memory pointed to by r1
+8693
+f113
+// Load to r2 to test read-after-write with store
+f102
+// Print r2
+0200
+// Self-modifying code read-after-write:
+// r1 will get the next data
+8641
+// Load what is at r1 to r2
+f102
+// Store what is in r2 in the following instruction
+8243
+f312
+// The following line would print n, but should be overwritten to print p
+@12
+86e0
+8650
+80a0
+ffff
+
+// Data:
+@30
+007a
+006f
+8700

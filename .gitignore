@@ -1,3 +1,4 @@
+# simulation / test output
 *.vcd
 *.out
 *.err
@@ -8,3 +9,9 @@
 *.cycles
 mem.hex
 cpu
+
+# local backups and one-off scripts
+_local/
+
+# os
+.DS_Store

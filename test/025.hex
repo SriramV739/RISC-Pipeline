@@ -1,0 +1,35 @@
+// Simple Flush Test (to flush, or not to flush):
+// Goal: do you know how to flush, without any other race conditions.
+// Hopefully it's readable...
+
+
+@0
+// initialization
+8003 // movl r3, 0
+81a4 // movl r4, 26 -- jump for first branch.. should be taken.
+8205 // movl r5, 32 -- jump for second branch.. should NOT be taken.
+
+// Random nonsense; meant to 'flush' your pipeline (hopefully it's not longer than 8 stages!)
+// so that no accidental forward hazards gets pushed through.
+// 861b == movl r11, 97
+861b
+861b
+861b
+861b
+861b
+861b
+861b
+861b
+// Flushing ends
+
+// Extra comments:
+// 8410 == print 'A'
+// 8420 == print 'B'
+
+e304 // jz r4, r3 -- r3 == 0 is true so taken; should flush! -- intended to jump to instruction 26 (line 31 in this text file)
+8410 
+8420 // instruction 26 is this.
+e315 // jnz r5, r3 -- r3 != 0 is false so not taken! -- if you accidentally take go to instruction 32 (line 34 in this text file)
+8410
+8420 // instruction 32 is this.
+ffff // halt.
